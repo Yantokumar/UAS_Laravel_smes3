@@ -20,9 +20,21 @@
                     </div>
                 @endif
 
-                <form action="{{ route('product.store') }}" method="POST">
+                <form action="{{ route('product.store') }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
+
+                    <div class="mb-4">
+                        <label class="block font-medium mb-2 dark:text-gray-200">
+                            Foto Produk
+                        </label>
+
+                        <input
+                            type="file"
+                            name="image"
+                            accept="image/*"
+                            class="w-full border rounded px-3 py-2 dark:text-gray-200">
+                    </div>
 
                     <div class="mb-4">
                         <label class="block font-medium mb-2">

@@ -20,10 +20,24 @@
                     </div>
                 @endif
 
-                <form action="{{ route('product.update', $product->id) }}" method="POST">
+                <form action="{{ route('product.update', $product->id) }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
                     @method('PUT')
+
+                    <div class="mb-4">
+                        <label class="block font-medium mb-2 dark:text-gray-200">
+                            Foto Produk
+                        </label>
+                        @if($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-24 h-24 object-cover rounded mb-2">
+                        @endif
+                        <input
+                            type="file"
+                            name="image"
+                            accept="image/*"
+                            class="w-full border rounded px-3 py-2 dark:text-gray-200">
+                    </div>
 
                     <div class="mb-4">
                         <label class="block font-medium mb-2">

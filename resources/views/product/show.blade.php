@@ -10,6 +10,12 @@
 
             <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
 
+                @if($product->image)
+                    <div class="mb-4 text-center">
+                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="mx-auto w-48 h-48 object-cover rounded-lg shadow">
+                    </div>
+                @endif
+
                 <div class="mb-4">
                     <label class="block font-bold mb-2">
                         Nama Product

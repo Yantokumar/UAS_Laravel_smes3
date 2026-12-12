@@ -23,7 +23,7 @@ class MahasiswaController extends Controller
     {
         $validate = $request->validate([
             'nim' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
             'nama_mahasiswa' => 'required',
             'alamat' => 'nullable',
         ]);
@@ -36,7 +36,7 @@ class MahasiswaController extends Controller
         Mahasiswa::create($validate);
 
         return redirect()->route('mahasiswa.index')
-            ->with('Berhasil', 'Data Mahasiswa berhasil ditambahkan!');
+            ->with('success', 'Data Mahasiswa berhasil ditambahkan!');
     }
 
     public function show($id)
@@ -57,38 +57,37 @@ class MahasiswaController extends Controller
     {
         $mahasiswa = Mahasiswa::findOrFail($id);
 
-        $request->validate([
+        $validate = $request->validate([
             'nim' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'nama_mahasiswa' => 'required',
             'alamat' => 'nullable',
         ]);
 
         if ($request->hasFile('image')) {
-            if ($mahasiswa->image && Storage::exists('public/' . $mahasiswa->image)) {
-                Storage::delete('public/' . $mahasiswa->image);
+            if ($mahasiswa->image && Storage::disk('public')->exists($mahasiswa->image)) {
+                Storage::disk('public')->delete($mahasiswa->image);
             }
-            $path = $request->file('image')->store('mahasiswa', 'public');
-            $request->merge(['image' => $path]);
+            $validate['image'] = $request->file('image')->store('mahasiswa', 'public');
         }
 
-        $mahasiswa->update($request->all());
+        $mahasiswa->update($validate);
 
         return redirect()->route('mahasiswa.index')
-            ->with('Berhasil', 'Data Mahasiswa berhasil diperbarui');
+            ->with('success', 'Data Mahasiswa berhasil diperbarui');
     }
 
     public function destroy($id)
     {
         $mahasiswa = Mahasiswa::findOrFail($id);
 
-        if ($mahasiswa->image && Storage::exists('public/' . $mahasiswa->image)) {
-            Storage::delete('public/' . $mahasiswa->image);
+        if ($mahasiswa->image && Storage::disk('public')->exists($mahasiswa->image)) {
+            Storage::disk('public')->delete($mahasiswa->image);
         }
 
         $mahasiswa->delete();
 
         return redirect()->route('mahasiswa.index')
-            ->with('Berhasil', 'Data Mahasiswa berhasil dihapus');
+            ->with('success', 'Data Mahasiswa berhasil dihapus');
     }
 }

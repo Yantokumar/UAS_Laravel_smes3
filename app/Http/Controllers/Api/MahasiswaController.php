@@ -98,10 +98,10 @@ class MahasiswaController extends Controller
             if ($mahasiswa->image){
                 Storage::disk('public')->delete($mahasiswa->image);
             }
-            $validate['image'] = $request->file('image')->store('mahasiswa','public'());
+            $validate['image'] = $request->file('image')->store('mahasiswa', 'public');
         }
 
-        $mahasiswa->update($request->all());
+        $mahasiswa->update($validate);
 
         return response()->json([
             'success' => true,

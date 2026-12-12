@@ -6,23 +6,23 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-5">
-                <div class="mb-3" style="display:flex;justify-content:flex-end;gap:10px;">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
+                <div class="mb-4 flex justify-end gap-2">
                     <a href="{{ route('product.create') }}"
-                        class="btn btn-success">
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm font-medium">
                         + Tambah Product
                     </a>
                     <a href="{{ route('product.cetakPdf') }}"
                         target="_blank"
-                        class="btn btn-primary">
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium">
                         Cetak PDF
                     </a>
                 </div>
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-                <table id="productTable" class="display" style="width:100%">
+                <table id="productTable" class="display w-full text-gray-800 border border-gray-200" style="width:100%">
                     <thead>
                         <tr>
                             <th>No</th>
+                            <th>Foto</th>
                             <th>Nama</th>
                             <th>Deskripsi</th>
                             <th>Harga</th>
@@ -47,6 +47,13 @@
                     {
                         data:'DT_RowIndex',
                         name:'DT_RowIndex',
+                        searchable:false,
+                        orderable:false
+                    },
+
+                    {
+                        data:'image',
+                        name:'image',
                         searchable:false,
                         orderable:false
                     },

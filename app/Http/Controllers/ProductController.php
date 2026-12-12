@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -21,6 +22,7 @@ class ProductController extends Controller
             $data = Product::select([
                 'id',
                 'name',
+                'image',
                 'descriptions',
                 'price',
                 'created_at'
@@ -28,6 +30,13 @@ class ProductController extends Controller
 
             return DataTables::of($data)
                 ->addIndexColumn()
+
+                ->editColumn('image', function ($row) {
+                    if (!$row->image || !Storage::disk('public')->exists($row->image)) {
+                        return '<span class="text-gray-500 text-xs">Tidak ada gambar</span>';
+                    }
+                    return '<img src="' . asset('storage/' . $row->image) . '" alt="' . e($row->name) . '" width="80" class="rounded">';
+                })
 
                 ->editColumn('price', function ($row) {
                     return 'Rp ' . number_format($row->price, 0, ',', '.');
@@ -42,11 +51,11 @@ class ProductController extends Controller
                 ->addColumn('action', function ($row) {
 
                     $btn = '
-                    <a href="' . route('product.show', $row->id) . '" class="btn btn-success btn-sm">
+                    <a href="' . route('product.show', $row->id) . '" class="inline-block bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded text-xs">
                         Lihat
                     </a>
 
-                    <a href="' . route('product.edit', $row->id) . '" class="btn btn-warning btn-sm">
+                    <a href="' . route('product.edit', $row->id) . '" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white px-2.5 py-1 rounded text-xs">
                         Edit
                     </a>
 
@@ -54,7 +63,7 @@ class ProductController extends Controller
                         ' . csrf_field() . '
                         ' . method_field('DELETE') . '
 
-                        <button class="btn btn-danger btn-sm"
+                        <button class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-xs"
                         onclick="return confirm(\'Yakin ingin menghapus data?\')">
                             Hapus
                         </button>
@@ -63,7 +72,7 @@ class ProductController extends Controller
                     return $btn;
                 })
 
-                ->rawColumns(['action'])
+                ->rawColumns(['image', 'action'])
 
                 ->make(true);
         }
@@ -76,17 +85,18 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
             'descriptions' => 'required',
             'price' => 'required|numeric'
         ]);
 
-        Product::create([
-            'name' => $request->name,
-            'descriptions' => $request->descriptions,
-            'price' => $request->price,
-        ]);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
+
+        Product::create($validated);
 
         return redirect()->route('product')
             ->with('success', 'Product berhasil ditambahkan');
@@ -108,19 +118,23 @@ class ProductController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
             'descriptions' => 'required',
             'price' => 'required|numeric'
         ]);
 
         $product = Product::findOrFail($id);
 
-        $product->update([
-            'name' => $request->name,
-            'descriptions' => $request->descriptions,
-            'price' => $request->price,
-        ]);
+        if ($request->hasFile('image')) {
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
+
+        $product->update($validated);
 
         return redirect()->route('product')
             ->with('success', 'Product berhasil diupdate');
@@ -128,7 +142,13 @@ class ProductController extends Controller
 
     public function destroy($id)
     {
-        Product::findOrFail($id)->delete();
+        $product = Product::findOrFail($id);
+
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
+            Storage::disk('public')->delete($product->image);
+        }
+
+        $product->delete();
 
         return redirect()->route('product')
             ->with('success', 'Product berhasil dihapus');

@@ -1,19 +1,26 @@
 <?php
 
+use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/transactions/{id}/cetak', [TransactionController::class, 'cetakPdf'])->name('transaction.cetakPdf');
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+
+    Route::view('/keranjang', 'keranjang')->name('keranjang');
+
+    Route::view('/transaksi', 'transaksi')->name('transaksi');
 
     Route::get('/products', [ProductController::class, 'index'])->name('product');
 
